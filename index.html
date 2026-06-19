@@ -1,0 +1,1738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EcoRuta Riobamba — Bicicletas Compartidas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --verde: #2d6a4f;
+  --verde-luz: #52b788;
+  --verde-neon: #74c69d;
+  --tierra: #e9c46a;
+  --naranja: #f4a261;
+  --rojo-andino: #e76f51;
+  --cielo: #caf0f8;
+  --blanco: #f8faf7;
+  --negro: #0d1b0f;
+  --gris-100: #f0f4f1;
+  --gris-200: #dde8df;
+  --gris-400: #8aab8e;
+  --gris-600: #4a6b4e;
+  --r: 18px;
+  --r-sm: 12px;
+  --font: 'Plus Jakarta Sans', sans-serif;
+  --mono: 'DM Mono', monospace;
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body { font-family: var(--font); background: var(--gris-100); color: var(--negro); overflow-x: hidden; }
+
+/* ── CURSOR PERSONALIZADO ── */
+.cursor-dot {
+  width: 8px; height: 8px;
+  background: var(--verde-neon);
+  border-radius: 50%;
+  position: fixed; pointer-events: none;
+  z-index: 9999; transform: translate(-50%,-50%);
+  transition: transform 0.1s;
+}
+
+/* ── VIEW TOGGLE ── */
+.view-toggle-bar {
+  position: fixed; top: 0; left: 0; right: 0;
+  z-index: 500;
+  display: flex; justify-content: center;
+  padding: 10px 0;
+  background: rgba(13,27,15,0.95);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.view-toggle {
+  display: flex;
+  background: rgba(255,255,255,0.07);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 100px;
+  padding: 4px;
+  gap: 2px;
+}
+.toggle-btn {
+  padding: 8px 22px;
+  border-radius: 100px;
+  border: none;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  background: transparent;
+  color: rgba(255,255,255,0.5);
+  transition: all .25s;
+  letter-spacing: 0.2px;
+}
+.toggle-btn.active { background: var(--verde-neon); color: var(--negro); }
+.view { display: none; }
+.view.active { display: block; }
+
+/* ══════════════════════════════════
+   WEB
+══════════════════════════════════ */
+
+/* ── NAV ── */
+.web-nav {
+  position: sticky; top: 46px;
+  background: rgba(13,27,15,0.96);
+  backdrop-filter: blur(16px);
+  z-index: 400;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  padding: 0 56px; height: 68px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+.logo {
+  font-size: 20px; font-weight: 800;
+  color: var(--blanco); letter-spacing: -0.5px;
+  display: flex; align-items: center; gap: 8px;
+}
+.logo-icon {
+  width: 32px; height: 32px;
+  background: var(--verde-neon);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+}
+.logo em { color: var(--verde-neon); font-style: normal; }
+.nav-links { display: flex; gap: 36px; list-style: none; }
+.nav-links a {
+  color: rgba(255,255,255,0.5);
+  text-decoration: none; font-size: 14px; font-weight: 500;
+  transition: color .2s;
+}
+.nav-links a:hover { color: var(--blanco); }
+.nav-cta {
+  background: var(--verde-neon); color: var(--negro);
+  border: none; padding: 10px 22px;
+  border-radius: 100px;
+  font-family: var(--font); font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all .2s;
+}
+.nav-cta:hover { background: var(--verde-luz); transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  background: var(--negro);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 120px 56px 80px;
+}
+
+/* SVG montaña de fondo */
+.hero-mountain {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  opacity: 0.12;
+}
+
+/* Partículas flotantes */
+.particles { position: absolute; inset: 0; pointer-events: none; }
+.particle {
+  position: absolute;
+  width: 3px; height: 3px;
+  background: var(--verde-neon);
+  border-radius: 50%;
+  animation: float linear infinite;
+  opacity: 0;
+}
+@keyframes float {
+  0% { transform: translateY(100vh) scale(0); opacity: 0; }
+  10% { opacity: 0.6; }
+  90% { opacity: 0.3; }
+  100% { transform: translateY(-20px) scale(1); opacity: 0; }
+}
+
+.hero-content {
+  position: relative; z-index: 10;
+  display: flex; align-items: center;
+  gap: 80px; width: 100%; max-width: 1200px; margin: 0 auto;
+}
+.hero-text { flex: 1; }
+
+.hero-chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: rgba(116,198,157,0.12);
+  border: 1px solid rgba(116,198,157,0.25);
+  color: var(--verde-neon);
+  border-radius: 100px;
+  padding: 6px 16px;
+  font-size: 12px; font-weight: 600;
+  letter-spacing: 0.8px; text-transform: uppercase;
+  margin-bottom: 28px;
+}
+.chip-dot {
+  width: 6px; height: 6px;
+  background: var(--verde-neon);
+  border-radius: 50%;
+  animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+.hero h1 {
+  font-size: clamp(42px, 5.5vw, 76px);
+  font-weight: 800;
+  line-height: 1.0;
+  letter-spacing: -3px;
+  color: var(--blanco);
+  margin-bottom: 24px;
+}
+.hero h1 .highlight { color: var(--verde-neon); }
+.hero h1 .line2 {
+  display: block;
+  background: linear-gradient(135deg, var(--tierra), var(--naranja));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-sub {
+  font-size: 16px; line-height: 1.75;
+  color: rgba(255,255,255,0.5);
+  max-width: 460px;
+  margin-bottom: 40px;
+}
+.hero-sub strong { color: rgba(255,255,255,0.85); font-weight: 600; }
+
+.hero-btns { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 56px; }
+.btn-main {
+  background: var(--verde-neon); color: var(--negro);
+  border: none; padding: 16px 32px;
+  border-radius: 100px;
+  font-family: var(--font); font-size: 15px; font-weight: 700;
+  cursor: pointer; transition: all .25s;
+  display: flex; align-items: center; gap: 8px;
+}
+.btn-main:hover { background: var(--verde-luz); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(116,198,157,0.3); }
+.btn-outline {
+  background: transparent; color: var(--blanco);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 16px 32px;
+  border-radius: 100px;
+  font-family: var(--font); font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: all .25s;
+}
+.btn-outline:hover { border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.05); }
+
+.hero-stats {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.stat-box {
+  padding: 20px 24px;
+  background: rgba(255,255,255,0.03);
+}
+.stat-n {
+  font-size: 32px; font-weight: 800;
+  color: var(--blanco); letter-spacing: -1px;
+  line-height: 1;
+}
+.stat-n span { color: var(--verde-neon); }
+.stat-l { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+/* Tarjeta del teléfono */
+.hero-phone-area { flex-shrink: 0; position: relative; }
+.glow-ring {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  width: 320px; height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(116,198,157,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── BANDA CHIMBORAZO ── */
+.chimborazo-band {
+  background: linear-gradient(135deg, var(--verde) 0%, var(--negro) 100%);
+  padding: 60px 56px;
+  display: flex; align-items: center;
+  justify-content: space-between;
+  gap: 40px;
+  overflow: hidden;
+  position: relative;
+}
+.chimborazo-band::before {
+  content: '🏔️';
+  position: absolute; right: 56px; top: 50%;
+  transform: translateY(-50%);
+  font-size: 180px; opacity: 0.08;
+  pointer-events: none;
+}
+.band-text h2 {
+  font-size: 32px; font-weight: 800;
+  color: var(--blanco); letter-spacing: -1px;
+  margin-bottom: 10px;
+}
+.band-text h2 em { color: var(--tierra); font-style: normal; }
+.band-text p { font-size: 15px; color: rgba(255,255,255,0.55); max-width: 520px; line-height: 1.7; }
+.band-btn {
+  flex-shrink: 0;
+  background: var(--tierra); color: var(--negro);
+  border: none; padding: 14px 28px;
+  border-radius: 100px;
+  font-family: var(--font); font-size: 14px; font-weight: 700;
+  cursor: pointer; white-space: nowrap; transition: all .2s;
+}
+.band-btn:hover { background: var(--naranja); transform: translateY(-1px); }
+
+/* ── RUTAS ── */
+.rutas-section {
+  padding: 90px 56px;
+  background: var(--blanco);
+  max-width: 100%;
+}
+.s-tag { font-size: 11px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--verde); margin-bottom: 12px; }
+.s-title { font-size: clamp(28px, 3vw, 44px); font-weight: 800; letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 48px; }
+
+.rutas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}
+.ruta-card {
+  border-radius: var(--r);
+  overflow: hidden;
+  border: 1px solid var(--gris-200);
+  cursor: pointer;
+  transition: all .3s cubic-bezier(.34,1.2,.64,1);
+  background: var(--blanco);
+}
+.ruta-card:hover { transform: translateY(-6px) scale(1.01); box-shadow: 0 24px 48px rgba(45,106,79,0.12); border-color: var(--verde-neon); }
+.ruta-img {
+  height: 160px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 52px;
+  position: relative;
+  overflow: hidden;
+}
+.ruta-img::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(to bottom, transparent 50%, rgba(0,0,0,0.4));
+}
+.ruta-distance {
+  position: absolute; bottom: 10px; left: 12px;
+  background: rgba(0,0,0,0.6);
+  color: #fff;
+  font-size: 11px; font-weight: 600;
+  padding: 4px 10px; border-radius: 100px;
+  z-index: 2;
+  font-family: var(--mono);
+}
+.ruta-difficulty {
+  position: absolute; top: 10px; right: 12px;
+  font-size: 10px; font-weight: 700;
+  padding: 3px 10px; border-radius: 100px;
+  z-index: 2;
+}
+.diff-easy { background: #d1fae5; color: #065f46; }
+.diff-med { background: #fef9c3; color: #854d0e; }
+.diff-hard { background: #fee2e2; color: #991b1b; }
+.ruta-body { padding: 18px 20px; }
+.ruta-name { font-size: 17px; font-weight: 700; margin-bottom: 6px; }
+.ruta-desc { font-size: 13px; color: var(--gris-600); line-height: 1.6; margin-bottom: 14px; }
+.ruta-meta { display: flex; gap: 16px; }
+.meta-pill {
+  font-size: 11px; font-weight: 600;
+  background: var(--gris-100);
+  color: var(--gris-600);
+  padding: 4px 10px; border-radius: 100px;
+}
+.ruta-action {
+  display: block; width: 100%; margin-top: 14px;
+  background: var(--negro); color: var(--blanco);
+  border: none; padding: 11px;
+  border-radius: 10px;
+  font-family: var(--font); font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: background .2s;
+  text-align: center;
+}
+.ruta-action:hover { background: var(--verde); }
+
+/* ── ESTACIONES ── */
+.estaciones-section {
+  padding: 90px 56px;
+  background: var(--gris-100);
+}
+.estaciones-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 20px;
+}
+.est-card {
+  background: var(--blanco);
+  border-radius: var(--r);
+  border: 1px solid var(--gris-200);
+  overflow: hidden;
+  transition: all .3s;
+  cursor: pointer;
+}
+.est-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,0.08); }
+.est-header {
+  padding: 20px 20px 14px;
+  border-bottom: 1px solid var(--gris-200);
+  display: flex; align-items: flex-start; justify-content: space-between;
+}
+.est-icon { font-size: 28px; margin-right: 12px; }
+.est-info { flex: 1; }
+.est-name { font-size: 15px; font-weight: 700; margin-bottom: 3px; }
+.est-addr { font-size: 12px; color: var(--gris-600); }
+.est-badge {
+  font-size: 10px; font-weight: 700;
+  padding: 4px 10px; border-radius: 100px;
+}
+.b-ok { background: #d1fae5; color: #065f46; }
+.b-mid { background: #fef9c3; color: #854d0e; }
+.b-no { background: #fee2e2; color: #991b1b; }
+.est-body { padding: 14px 20px; }
+.est-bikes { display: flex; gap: 16px; margin-bottom: 14px; }
+.bike-stat { text-align: center; }
+.bike-stat .n { font-size: 22px; font-weight: 800; color: var(--negro); }
+.bike-stat .l { font-size: 10px; color: var(--gris-600); text-transform: uppercase; letter-spacing: 0.5px; }
+.est-bar {
+  height: 4px; background: var(--gris-200);
+  border-radius: 2px; margin-bottom: 14px; overflow: hidden;
+}
+.est-bar-fill { height: 100%; border-radius: 2px; background: var(--verde-neon); transition: width 1s; }
+.est-btn {
+  width: 100%; background: var(--negro); color: var(--blanco);
+  border: none; padding: 11px;
+  border-radius: 10px;
+  font-family: var(--font); font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: background .2s;
+}
+.est-btn:hover { background: var(--verde); }
+
+/* ── RESERVA WEB ── */
+.reserva-section {
+  background: var(--negro);
+  padding: 90px 56px;
+}
+.reserva-inner {
+  max-width: 1100px; margin: 0 auto;
+  display: flex; gap: 80px; align-items: flex-start;
+}
+.res-left { flex: 1; color: var(--blanco); }
+.res-left h2 { font-size: 44px; font-weight: 800; letter-spacing: -2px; line-height: 1.05; margin-bottom: 20px; }
+.res-left h2 em { color: var(--verde-neon); font-style: normal; }
+.res-left p { color: rgba(255,255,255,0.45); font-size: 15px; line-height: 1.7; margin-bottom: 36px; }
+.steps { display: flex; flex-direction: column; gap: 20px; }
+.step { display: flex; gap: 16px; align-items: flex-start; }
+.step-num {
+  width: 36px; height: 36px; flex-shrink: 0;
+  background: rgba(116,198,157,0.1);
+  border: 1px solid rgba(116,198,157,0.25);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: var(--verde-neon);
+}
+.step-text .step-title { font-size: 14px; font-weight: 600; color: var(--blanco); margin-bottom: 2px; }
+.step-text .step-desc { font-size: 13px; color: rgba(255,255,255,0.35); }
+
+.res-form {
+  flex: 1;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 24px;
+  padding: 36px;
+}
+.res-form-title { font-size: 17px; font-weight: 700; color: var(--blanco); margin-bottom: 24px; }
+.wf { margin-bottom: 16px; }
+.wf label { display: block; font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.35); letter-spacing: 0.8px; text-transform: uppercase; margin-bottom: 6px; }
+.wf input, .wf select {
+  width: 100%;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-family: var(--font); font-size: 14px;
+  color: var(--blanco); outline: none; transition: border .2s;
+}
+.wf input:focus, .wf select:focus { border-color: var(--verde-neon); }
+.wf select option { background: #1a2e1d; }
+.wf-row { display: flex; gap: 12px; }
+.wf-row .wf { flex: 1; }
+.res-total {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 16px 0;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  margin-top: 4px;
+}
+.res-total-label { font-size: 13px; color: rgba(255,255,255,0.4); }
+.res-total-num { font-size: 28px; font-weight: 800; color: var(--blanco); }
+.res-total-num sup { font-size: 16px; color: var(--verde-neon); }
+.res-submit {
+  width: 100%;
+  background: var(--verde-neon); color: var(--negro);
+  border: none; padding: 16px;
+  border-radius: 12px;
+  font-family: var(--font); font-size: 15px; font-weight: 800;
+  cursor: pointer; transition: all .25s; margin-top: 8px;
+  letter-spacing: 0.2px;
+}
+.res-submit:hover { background: var(--verde-luz); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(116,198,157,0.3); }
+
+/* ── TICKER ── */
+.ticker-wrap {
+  background: var(--verde-neon);
+  padding: 14px 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.ticker-inner {
+  display: inline-flex; gap: 0;
+  animation: ticker 28s linear infinite;
+}
+.ticker-item {
+  font-size: 13px; font-weight: 700;
+  color: var(--negro);
+  padding: 0 32px;
+  display: inline-flex; align-items: center; gap: 10px;
+}
+.ticker-item::after { content: '•'; color: rgba(13,27,15,0.35); }
+@keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+/* ── FOOTER ── */
+.web-footer {
+  background: var(--negro);
+  padding: 48px 56px 32px;
+}
+.footer-top {
+  display: flex; justify-content: space-between; align-items: flex-start;
+  padding-bottom: 36px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  margin-bottom: 28px;
+  flex-wrap: wrap; gap: 32px;
+}
+.f-logo { font-size: 22px; font-weight: 800; color: var(--blanco); letter-spacing: -0.5px; }
+.f-logo em { color: var(--verde-neon); font-style: normal; }
+.f-tagline { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 6px; }
+.f-links { display: flex; flex-direction: column; gap: 10px; }
+.f-links a { font-size: 13px; color: rgba(255,255,255,0.4); text-decoration: none; transition: color .2s; }
+.f-links a:hover { color: var(--verde-neon); }
+.f-contact p { font-size: 13px; color: rgba(255,255,255,0.4); margin-bottom: 6px; }
+.f-contact strong { color: var(--blanco); }
+.footer-bottom {
+  display: flex; justify-content: space-between; align-items: center;
+  flex-wrap: wrap; gap: 8px;
+}
+.footer-bottom span { font-size: 12px; color: rgba(255,255,255,0.25); }
+.eco-badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11px; font-weight: 600;
+  color: var(--verde-neon);
+  background: rgba(116,198,157,0.1);
+  border: 1px solid rgba(116,198,157,0.2);
+  padding: 4px 12px; border-radius: 100px;
+}
+
+/* ══════════════════════════════════
+   APP MÓVIL
+══════════════════════════════════ */
+.app-scene {
+  display: flex; justify-content: center;
+  padding: 48px 24px 64px;
+  background: var(--gris-100);
+  flex-direction: column;
+  align-items: center;
+}
+.app-scene p { font-size: 12px; color: var(--gris-400); margin-bottom: 24px; text-align: center; }
+
+.phone {
+  width: 280px;
+  background: var(--negro);
+  border-radius: 44px;
+  border: 8px solid #1a2219;
+  overflow: hidden;
+  box-shadow: 0 48px 96px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);
+  position: relative;
+}
+.phone-notch {
+  position: absolute; top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 88px; height: 24px;
+  background: var(--negro);
+  border-radius: 0 0 18px 18px;
+  z-index: 20;
+}
+.phone-screen {
+  height: 586px;
+  background: var(--gris-100);
+  display: flex; flex-direction: column;
+  overflow: hidden;
+}
+
+/* App header */
+.app-hdr {
+  background: var(--negro);
+  padding: 36px 20px 18px;
+  position: relative; overflow: hidden;
+}
+.app-hdr::before {
+  content: '🏔️';
+  position: absolute; right: -10px; top: -10px;
+  font-size: 70px; opacity: 0.08;
+}
+.app-hdr-row { display: flex; justify-content: space-between; align-items: center; }
+.app-greeting { font-size: 11px; color: rgba(255,255,255,0.4); }
+.app-name { font-size: 16px; font-weight: 700; color: var(--blanco); }
+.app-avatar {
+  width: 34px; height: 34px;
+  background: var(--verde-neon);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 800; color: var(--negro);
+}
+.app-search {
+  margin-top: 14px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 12px; color: rgba(255,255,255,0.35);
+  display: flex; align-items: center; gap: 8px;
+}
+
+.app-scroll {
+  flex: 1; overflow-y: auto; padding: 16px;
+  scrollbar-width: none;
+}
+.app-scroll::-webkit-scrollbar { display: none; }
+
+.app-section { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gris-600); margin-bottom: 10px; margin-top: 14px; }
+.app-section:first-child { margin-top: 0; }
+
+/* Mini map */
+.mini-map {
+  background: #c8d9c8;
+  border-radius: var(--r-sm);
+  overflow: hidden; margin-bottom: 12px;
+  border: 1px solid var(--gris-200);
+}
+.mm-visual {
+  height: 120px; position: relative; overflow: hidden;
+  background: linear-gradient(135deg, #b7ccb7 0%, #c8d9c8 100%);
+}
+.mm-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,0,0,0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+.mm-road { position: absolute; background: rgba(255,255,255,0.75); }
+.mm-h { left:0;right:0;height:9px; }
+.mm-v { top:0;bottom:0;width:9px; }
+.mm-pin {
+  position: absolute;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px;
+  border: 2px solid white;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+.mm-foot {
+  padding: 10px 14px;
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--blanco);
+}
+.mm-foot span { font-size: 11px; color: var(--gris-600); }
+.mm-foot button {
+  font-size: 11px; font-weight: 700;
+  background: var(--negro); color: var(--blanco);
+  border: none; padding: 5px 12px; border-radius: 100px; cursor: pointer;
+}
+
+/* Promo banner */
+.promo-banner {
+  background: linear-gradient(135deg, var(--verde) 0%, var(--verde-luz) 100%);
+  border-radius: var(--r-sm);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.promo-banner .pb-text { font-size: 12px; font-weight: 700; color: var(--blanco); }
+.promo-banner .pb-sub { font-size: 10px; color: rgba(255,255,255,0.7); margin-top: 2px; }
+.promo-banner button {
+  background: var(--tierra); color: var(--negro);
+  border: none; padding: 7px 14px; border-radius: 100px;
+  font-size: 11px; font-weight: 700; cursor: pointer;
+  flex-shrink: 0;
+}
+
+/* Bike cards horizontal */
+.bikes-scroll {
+  display: flex; gap: 10px; overflow-x: auto;
+  scrollbar-width: none; padding-bottom: 4px;
+}
+.bikes-scroll::-webkit-scrollbar { display: none; }
+.bike-c {
+  flex-shrink: 0; width: 120px;
+  background: var(--blanco);
+  border-radius: var(--r-sm);
+  padding: 12px;
+  border: 1.5px solid var(--gris-200);
+  cursor: pointer; transition: all .2s;
+}
+.bike-c:hover { border-color: var(--verde); }
+.bike-c.sel { background: var(--negro); border-color: var(--negro); }
+.bike-c .bc-icon { font-size: 28px; margin-bottom: 8px; display: block; text-align: center; }
+.bike-c .bc-name { font-size: 11px; font-weight: 700; color: var(--negro); }
+.bike-c.sel .bc-name { color: var(--blanco); }
+.bike-c .bc-price { font-size: 10px; color: var(--gris-400); margin-top: 1px; }
+.bike-c .bc-avail {
+  display: inline-block; font-size: 9px; font-family: var(--mono);
+  padding: 2px 7px; border-radius: 4px; margin-top: 5px;
+}
+.avail-ok { background: #d1fae5; color: #065f46; }
+.avail-low { background: #fef9c3; color: #854d0e; }
+
+/* Screen Mapa */
+.map-screen { flex: 1; display: flex; flex-direction: column; }
+.map-big {
+  flex: 1;
+  background: linear-gradient(180deg, #b7ccb7 0%, #c8d9c8 100%);
+  position: relative; overflow: hidden;
+}
+.map-big-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,0,0,0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,0,0,0.06) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+.map-leg {
+  position: absolute; bottom: 12px; left: 12px; right: 12px;
+  background: rgba(255,255,255,0.92);
+  border-radius: 12px; padding: 10px 14px;
+  font-size: 10px;
+}
+.map-leg strong { display: block; font-size: 11px; margin-bottom: 6px; }
+.map-leg-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+/* Pantalla Pedido */
+.order-screen-inner { flex: 1; display: flex; flex-direction: column; }
+.order-form-scroll { flex: 1; overflow-y: auto; padding: 16px; scrollbar-width: none; }
+.order-form-scroll::-webkit-scrollbar { display: none; }
+.of { margin-bottom: 12px; }
+.of label { display: block; font-size: 10px; font-weight: 700; color: var(--gris-600); letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 5px; }
+.of input, .of select {
+  width: 100%;
+  background: var(--blanco);
+  border: 1.5px solid var(--gris-200);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-family: var(--font); font-size: 12px;
+  color: var(--negro); outline: none; transition: border .2s;
+}
+.of input:focus, .of select:focus { border-color: var(--verde); }
+.of-row { display: flex; gap: 8px; }
+.of-row .of { flex: 1; }
+.order-footer {
+  padding: 12px 16px;
+  background: var(--blanco);
+  border-top: 1px solid var(--gris-200);
+}
+.of-total {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.of-total span { font-size: 11px; color: var(--gris-600); }
+.of-total strong { font-size: 20px; font-weight: 800; }
+.of-btn {
+  width: 100%;
+  background: var(--negro); color: var(--blanco);
+  border: none; padding: 13px;
+  border-radius: 12px;
+  font-family: var(--font); font-size: 13px; font-weight: 800;
+  cursor: pointer;
+}
+
+/* Historial */
+.hist-scroll { flex: 1; overflow-y: auto; padding: 16px; scrollbar-width: none; }
+.hist-scroll::-webkit-scrollbar { display: none; }
+.hist-active {
+  background: linear-gradient(135deg, var(--verde) 0%, var(--verde-luz) 100%);
+  border-radius: var(--r-sm);
+  padding: 14px;
+  margin-bottom: 14px;
+  color: var(--blanco);
+}
+.ha-label { font-size: 10px; font-weight: 700; opacity: 0.7; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+.ha-main { display: flex; align-items: center; gap: 12px; }
+.ha-icon { font-size: 28px; }
+.ha-info .name { font-size: 13px; font-weight: 700; }
+.ha-info .sub { font-size: 10px; opacity: 0.7; margin-top: 2px; }
+.ha-code {
+  margin-left: auto;
+  background: rgba(255,255,255,0.15);
+  padding: 6px 10px; border-radius: 8px;
+  font-family: var(--mono); font-size: 14px; font-weight: 700;
+  text-align: center;
+}
+.ha-code small { display: block; font-size: 9px; opacity: 0.6; font-family: var(--font); }
+
+.hist-item {
+  display: flex; align-items: center; gap: 12px;
+  background: var(--blanco);
+  border: 1px solid var(--gris-200);
+  border-radius: var(--r-sm);
+  padding: 12px;
+  margin-bottom: 8px;
+}
+.hi-icon {
+  width: 38px; height: 38px;
+  background: var(--gris-100);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px; flex-shrink: 0;
+}
+.hi-info { flex: 1; }
+.hi-name { font-size: 12px; font-weight: 700; }
+.hi-date { font-size: 10px; color: var(--gris-400); margin-top: 2px; }
+.hi-right { text-align: right; }
+.hi-price { font-size: 13px; font-weight: 700; }
+.hi-status {
+  font-size: 9px; font-weight: 700;
+  padding: 2px 8px; border-radius: 4px;
+  display: inline-block; margin-top: 3px;
+  font-family: var(--mono);
+}
+
+/* App Bottom Nav */
+.app-bnav {
+  background: var(--blanco);
+  border-top: 1px solid var(--gris-200);
+  display: flex; padding: 8px 0 12px;
+}
+.bnav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; gap: 3px; cursor: pointer;
+  padding: 4px 0;
+}
+.bnav-icon { font-size: 18px; }
+.bnav-label { font-size: 9px; color: var(--gris-400); font-weight: 500; }
+.bnav-item.a .bnav-label { color: var(--verde); font-weight: 700; }
+.bnav-dot {
+  width: 4px; height: 4px;
+  background: var(--verde-neon);
+  border-radius: 50%; margin-top: 1px;
+  display: none;
+}
+.bnav-item.a .bnav-dot { display: block; }
+
+/* ── MODAL ÉXITO ── */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.75);
+  z-index: 900;
+  align-items: center; justify-content: center;
+  backdrop-filter: blur(4px);
+}
+.overlay.show { display: flex; }
+.modal {
+  background: var(--blanco);
+  border-radius: 28px; padding: 44px 40px;
+  text-align: center; max-width: 380px; width: 90%;
+  animation: pop .35s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop { from{transform:scale(0.75);opacity:0} to{transform:scale(1);opacity:1} }
+.modal-icon { font-size: 52px; margin-bottom: 16px; }
+.modal h3 { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 8px; }
+.modal p { font-size: 14px; color: var(--gris-600); line-height: 1.6; margin-bottom: 20px; }
+.modal-code {
+  font-family: var(--mono); font-size: 28px; font-weight: 700;
+  letter-spacing: 4px;
+  background: var(--gris-100);
+  border: 2px dashed var(--gris-200);
+  border-radius: 14px;
+  padding: 16px 24px;
+  margin-bottom: 24px;
+  color: var(--verde);
+}
+.modal-note { font-size: 12px; color: var(--gris-400); margin-bottom: 24px; }
+.modal-btn {
+  background: var(--negro); color: var(--blanco);
+  border: none; padding: 14px 36px;
+  border-radius: 100px;
+  font-family: var(--font); font-size: 14px; font-weight: 700;
+  cursor: pointer; transition: background .2s;
+}
+.modal-btn:hover { background: var(--verde); }
+
+/* Responsive */
+@media(max-width:768px) {
+  .web-nav { padding: 0 20px; }
+  .nav-links { display: none; }
+  .hero { padding: 100px 24px 60px; }
+  .hero-content { flex-direction: column; gap: 48px; }
+  .hero-phone-area { display: none; }
+  .rutas-section, .estaciones-section { padding: 60px 24px; }
+  .reserva-section { padding: 60px 24px; }
+  .reserva-inner { flex-direction: column; gap: 40px; }
+  .chimborazo-band { padding: 48px 24px; flex-direction: column; }
+  .web-footer { padding: 48px 24px 32px; }
+}
+</style>
+</head>
+<body>
+
+<!-- Cursor dot -->
+<div class="cursor-dot" id="cursor"></div>
+
+<!-- ── TOGGLE ── -->
+<div class="view-toggle-bar">
+  <div class="view-toggle">
+    <button class="toggle-btn active" onclick="switchView('web',this)">🌐 Página web</button>
+    <button class="toggle-btn" onclick="switchView('app',this)">📱 App móvil</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     WEB
+══════════════════════════════════ -->
+<div id="view-web" class="view active" style="padding-top:46px;">
+
+  <!-- NAV -->
+  <nav class="web-nav">
+    <div class="logo">
+      <div class="logo-icon">🚲</div>
+      Eco<em>Ruta</em>
+    </div>
+    <ul class="nav-links">
+      <li><a href="#">Inicio</a></li>
+      <li><a href="#rutas">Rutas</a></li>
+      <li><a href="#estaciones">Estaciones</a></li>
+      <li><a href="#reservar">Precios</a></li>
+    </ul>
+    <button class="nav-cta" onclick="document.getElementById('reservar').scrollIntoView({behavior:'smooth'})">Reservar ahora →</button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="particles" id="particles"></div>
+    <!-- SVG Chimborazo silhouette -->
+    <svg class="hero-mountain" viewBox="0 0 1440 300" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+      <path d="M0,300 L0,200 L80,180 L160,160 L240,140 L320,100 L360,60 L400,30 L440,10 L480,30 L520,60 L560,80 L620,120 L700,150 L800,170 L900,155 L960,130 L1000,110 L1040,130 L1100,160 L1200,180 L1300,190 L1380,200 L1440,195 L1440,300 Z" fill="white"/>
+      <text x="400" y="50" fill="rgba(255,255,255,0.6)" font-size="11" font-family="Plus Jakarta Sans" font-weight="600" text-anchor="middle">CHIMBORAZO 6.263m</text>
+    </svg>
+
+    <div class="hero-content">
+      <div class="hero-text">
+        <div class="hero-chip">
+          <div class="chip-dot"></div>
+          Riobamba · Provincia de Chimborazo · Ecuador
+        </div>
+        <h1>
+          Pedalea<br>
+          <span class="highlight">Riobamba</span><br>
+          <span class="line2">sin huella</span>
+        </h1>
+        <p class="hero-sub">
+          EcoRuta es el sistema de bicicletas compartidas de <strong>Riobamba</strong>. Conectamos el Centro Histórico, el Parque Maldonado, la Estación del Tren y los principales puntos de la ciudad. <strong>Muévete verde.</strong>
+        </p>
+        <div class="hero-btns">
+          <button class="btn-main" onclick="document.getElementById('reservar').scrollIntoView({behavior:'smooth'})">
+            🚲 Hacer pedido
+          </button>
+          <button class="btn-outline" onclick="document.getElementById('rutas').scrollIntoView({behavior:'smooth'})">
+            Ver rutas
+          </button>
+        </div>
+        <div class="hero-stats">
+          <div class="stat-box">
+            <div class="stat-n">18<span>+</span></div>
+            <div class="stat-l">Estaciones en Riobamba</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-n">$<span>0.75</span></div>
+            <div class="stat-l">Precio por hora</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-n">CO₂<span>0</span></div>
+            <div class="stat-l">Emisiones generadas</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mini phone in hero -->
+      <div class="hero-phone-area">
+        <div class="glow-ring"></div>
+        <div class="phone" style="width:230px; border-radius:36px; border-width:6px;">
+          <div class="phone-notch" style="width:72px; height:20px;"></div>
+          <div class="phone-screen" style="height:460px;">
+            <div class="app-hdr" style="padding: 30px 16px 14px;">
+              <div class="app-hdr-row">
+                <div>
+                  <div class="app-greeting">Hola,</div>
+                  <div class="app-name" style="font-size:14px;">Usuario 👋</div>
+                </div>
+                <div class="app-avatar" style="width:30px;height:30px;font-size:11px;">EC</div>
+              </div>
+              <div class="app-search" style="font-size:11px;padding:8px 12px;margin-top:10px;">🔍 Buscar en Riobamba...</div>
+            </div>
+            <div class="app-scroll" style="padding:12px;">
+              <div class="app-section">Mapa de paradas</div>
+              <div class="mini-map">
+                <div class="mm-visual">
+                  <div class="mm-grid"></div>
+                  <div class="mm-road mm-h" style="top:40px;"></div>
+                  <div class="mm-road mm-h" style="top:80px;"></div>
+                  <div class="mm-road mm-v" style="left:35%;"></div>
+                  <div class="mm-road mm-v" style="left:65%;"></div>
+                  <div class="mm-pin" style="background:#22c55e;top:22px;left:22%;">🚲</div>
+                  <div class="mm-pin" style="background:#f59e0b;top:55px;right:22%;">🚲</div>
+                  <div class="mm-pin" style="background:#22c55e;bottom:18px;left:52%;">🚲</div>
+                </div>
+                <div class="mm-foot">
+                  <span>3 paradas cerca</span>
+                  <button>Ver todo</button>
+                </div>
+              </div>
+              <div class="app-section">Bicicletas</div>
+              <div class="bikes-scroll">
+                <div class="bike-c sel">
+                  <span class="bc-icon">🚲</span>
+                  <div class="bc-name" style="color:#f8faf7;">Urbana</div>
+                  <div class="bc-price">$0.75/hr</div>
+                  <span class="bc-avail avail-ok">6 disp.</span>
+                </div>
+                <div class="bike-c">
+                  <span class="bc-icon">⚡</span>
+                  <div class="bc-name">Eléctrica</div>
+                  <div class="bc-price">$1.40/hr</div>
+                  <span class="bc-avail avail-low">2 disp.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TICKER -->
+  <div class="ticker-wrap">
+    <div class="ticker-inner" id="ticker">
+      <span class="ticker-item">🚲 EcoRuta Riobamba</span>
+      <span class="ticker-item">🏔️ Al pie del Chimborazo</span>
+      <span class="ticker-item">🌿 Movilidad sostenible</span>
+      <span class="ticker-item">🚉 Desde la Estación del Tren</span>
+      <span class="ticker-item">🏛️ Centro Histórico conectado</span>
+      <span class="ticker-item">🌱 Cero emisiones, cero huella</span>
+      <span class="ticker-item">📍 Parque Maldonado · Parque Guayaquil</span>
+      <span class="ticker-item">💚 Sultana de los Andes en bici</span>
+      <!-- duplicate for seamless loop -->
+      <span class="ticker-item">🚲 EcoRuta Riobamba</span>
+      <span class="ticker-item">🏔️ Al pie del Chimborazo</span>
+      <span class="ticker-item">🌿 Movilidad sostenible</span>
+      <span class="ticker-item">🚉 Desde la Estación del Tren</span>
+      <span class="ticker-item">🏛️ Centro Histórico conectado</span>
+      <span class="ticker-item">🌱 Cero emisiones, cero huella</span>
+      <span class="ticker-item">📍 Parque Maldonado · Parque Guayaquil</span>
+      <span class="ticker-item">💚 Sultana de los Andes en bici</span>
+    </div>
+  </div>
+
+  <!-- CHIMBORAZO BAND -->
+  <section class="chimborazo-band">
+    <div class="band-text">
+      <h2>Riobamba, <em>la Sultana de los Andes</em></h2>
+      <p>Conectamos los rincones más bellos de la ciudad. Desde el imponente Centro Histórico hasta el Parque Guayaquil, la Estación del Ferrocarril y más allá — todo a un pedaleo de distancia, con el Chimborazo de fondo.</p>
+    </div>
+    <button class="band-btn" onclick="document.getElementById('rutas').scrollIntoView({behavior:'smooth'})">Explorar rutas 🗺️</button>
+  </section>
+
+  <!-- RUTAS -->
+  <section id="rutas" class="rutas-section">
+    <div style="max-width:1200px;margin:0 auto;">
+      <div class="s-tag">Rutas en Riobamba</div>
+      <div class="s-title">Descubre la ciudad<br>sobre ruedas</div>
+      <div class="rutas-grid">
+        <div class="ruta-card">
+          <div class="ruta-img" style="background:linear-gradient(135deg,#2d6a4f,#52b788);">
+            🏛️
+            <span class="ruta-difficulty diff-easy">Fácil</span>
+            <span class="ruta-distance">📍 3.2 km</span>
+          </div>
+          <div class="ruta-body">
+            <div class="ruta-name">Ruta Centro Histórico</div>
+            <div class="ruta-desc">Recorre las calles coloniales desde el Parque Maldonado hasta la Catedral, pasando por el Teatro León y el Museo de la Ciudad.</div>
+            <div class="ruta-meta">
+              <span class="meta-pill">⏱ 20 min</span>
+              <span class="meta-pill">🏛️ Cultural</span>
+              <span class="meta-pill">⛰ 2.754 m</span>
+            </div>
+            <button class="ruta-action" onclick="document.getElementById('reservar').scrollIntoView({behavior:'smooth'})">Reservar bicicleta →</button>
+          </div>
+        </div>
+        <div class="ruta-card">
+          <div class="ruta-img" style="background:linear-gradient(135deg,#1b4332,#40916c);">
+            🚂
+            <span class="ruta-difficulty diff-easy">Fácil</span>
+            <span class="ruta-distance">📍 4.8 km</span>
+          </div>
+          <div class="ruta-body">
+            <div class="ruta-name">Ruta Ferroviaria</div>
+            <div class="ruta-desc">Desde el emblemático Parque Guayaquil hasta la histórica Estación del Tren, ícono de la Capital Ferroviaria del Ecuador.</div>
+            <div class="ruta-meta">
+              <span class="meta-pill">⏱ 28 min</span>
+              <span class="meta-pill">🚂 Histórico</span>
+              <span class="meta-pill">⛰ 2.750 m</span>
+            </div>
+            <button class="ruta-action" onclick="document.getElementById('reservar').scrollIntoView({behavior:'smooth'})">Reservar bicicleta →</button>
+          </div>
+        </div>
+        <div class="ruta-card">
+          <div class="ruta-img" style="background:linear-gradient(135deg,#14532d,#16a34a);">
+            🌳
+            <span class="ruta-difficulty diff-med">Moderada</span>
+            <span class="ruta-distance">📍 7.5 km</span>
+          </div>
+          <div class="ruta-body">
+            <div class="ruta-name">Ruta Parques Verdes</div>
+            <div class="ruta-desc">Conecta el Parque Maldonado, el Parque Sucre y el Parque Guayaquil en un circuito verde por el corazón de Riobamba.</div>
+            <div class="ruta-meta">
+              <span class="meta-pill">⏱ 45 min</span>
+              <span class="meta-pill">🌳 Naturaleza</span>
+              <span class="meta-pill">⛰ 2.756 m</span>
+            </div>
+            <button class="ruta-action" onclick="document.getElementById('reservar').scrollIntoView({behavior:'smooth'})">Reservar bicicleta →</button>
+          </div>
+        </div>
+        <div class="ruta-card">
+          <div class="ruta-img" style="background:linear-gradient(135deg,#78350f,#d97706);">
+            🏫
+            <span class="ruta-difficulty diff-easy">Fácil</span>
+            <span class="ruta-distance">📍 5.1 km</span>
+          </div>
+          <div class="ruta-body">
+            <div class="ruta-name">Ruta Universitaria</div>
+            <div class="ruta-desc">Ideal para estudiantes: conecta el centro con la ESPOCH y la UNACH. La ruta más popular entre la juventud riobambeña.</div>
+            <div class="ruta-meta">
+              <span class="meta-pill">⏱ 30 min</span>
+              <span class="meta-pill">🎓 Educativa</span>
+              <span class="meta-pill">⛰ 2.760 m</span>
+            </div>
+            <button class="ruta-action" onclick="document.getElementById('reservar').scrollIntoView({behavior:'smooth'})">Reservar bicicleta →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ESTACIONES -->
+  <section id="estaciones" class="estaciones-section">
+    <div style="max-width:1200px;margin:0 auto;">
+      <div class="s-tag">Paradas EcoRuta</div>
+      <div class="s-title">Estaciones en<br>toda la ciudad</div>
+      <div class="estaciones-grid">
+        <div class="est-card">
+          <div class="est-header">
+            <div style="display:flex;align-items:center;">
+              <div class="est-icon">🏛️</div>
+              <div class="est-info">
+                <div class="est-name">Parque Maldonado</div>
+                <div class="est-addr">José Veloz y 5 de Junio, Centro</div>
+              </div>
+            </div>
+            <span class="est-badge b-ok">● Activa</span>
+          </div>
+          <div class="est-body">
+            <div class="est-bikes">
+              <div class="bike-stat"><span class="n">10</span><span class="l">Disponibles</span></div>
+              <div class="bike-stat"><span class="n">3</span><span class="l">Eléctricas</span></div>
+              <div class="bike-stat"><span class="n">5</span><span class="l">Espacios</span></div>
+            </div>
+            <div class="est-bar"><div class="est-bar-fill" style="width:67%"></div></div>
+            <button class="est-btn" onclick="document.getElementById('reservar').scrollIntoView({behavior:'smooth'})">Reservar aquí →</button>
+          </div>
+        </div>
+        <div class="est-card">
+          <div class="est-header">
+            <div style="display:flex;align-items:center;">
+              <div class="est-icon">🚂</div>
+              <div class="est-info">
+                <div class="est-name">Estación del Tren</div>
+                <div class="est-addr">Av. Daniel León Borja, Barrio La Estación</div>
+              </div>
+            </div>
+            <span class="est-badge b-ok">● Activa</span>
+          </div>
+          <div class="est-body">
+            <div class="est-bikes">
+              <div class="bike-stat"><span class="n">8</span><span class="l">Disponibles</span></div>
+              <div class="bike-stat"><span class="n">4</span><span class="l">Eléctricas</span></div>
+              <div class="bike-stat"><span class="n">8</span><span class="l">Espacios</span></div>
+            </div>
+            <div class="est-bar"><div class="est-bar-fill" style="width:50%"></div></div>
+            <button class="est-btn" onclick="document.getElementById('reservar').scrollIntoView({behavior:'smooth'})">Reservar aquí →</button>
+          </div>
+        </div>
+        <div class="est-card">
+          <div class="est-header">
+            <div style="display:flex;align-items:center;">
+              <div class="est-icon">🌳</div>
+              <div class="est-info">
+                <div class="est-name">Parque Guayaquil</div>
+                <div class="est-addr">Av. Daniel León Borja, frente al parque</div>
+              </div>
+            </div>
+            <span class="est-badge b-mid">● Pocas bicis</span>
+          </div>
+          <div class="est-body">
+            <div class="est-bikes">
+              <div class="bike-stat"><span class="n">3</span><span class="l">Disponibles</span></div>
+              <div class="bike-stat"><span class="n">1</span><span class="l">Eléctrica</span></div>
+              <div class="bike-stat"><span class="n">12</span><span class="l">Espacios</span></div>
+            </div>
+            <div class="est-bar"><div class="est-bar-fill" style="width:20%;background:var(--tierra);"></div></div>
+            <button class="est-btn" onclick="document.getElementById('reservar').scrollIntoView({behavior:'smooth'})">Reservar aquí →</button>
+          </div>
+        </div>
+        <div class="est-card">
+          <div class="est-header">
+            <div style="display:flex;align-items:center;">
+              <div class="est-icon">🎓</div>
+              <div class="est-info">
+                <div class="est-name">ESPOCH</div>
+                <div class="est-addr">Panamericana Sur km 1½, entrada principal</div>
+              </div>
+            </div>
+            <span class="est-badge b-ok">● Activa</span>
+          </div>
+          <div class="est-body">
+            <div class="est-bikes">
+              <div class="bike-stat"><span class="n">12</span><span class="l">Disponibles</span></div>
+              <div class="bike-stat"><span class="n">5</span><span class="l">Eléctricas</span></div>
+              <div class="bike-stat"><span class="n">3</span><span class="l">Espacios</span></div>
+            </div>
+            <div class="est-bar"><div class="est-bar-fill" style="width:80%"></div></div>
+            <button class="est-btn" onclick="document.getElementById('reservar').scrollIntoView({behavior:'smooth'})">Reservar aquí →</button>
+          </div>
+        </div>
+        <div class="est-card">
+          <div class="est-header">
+            <div style="display:flex;align-items:center;">
+              <div class="est-icon">⛪</div>
+              <div class="est-info">
+                <div class="est-name">Catedral de Riobamba</div>
+                <div class="est-addr">Primera Constituyente y 5 de Junio</div>
+              </div>
+            </div>
+            <span class="est-badge b-ok">● Activa</span>
+          </div>
+          <div class="est-body">
+            <div class="est-bikes">
+              <div class="bike-stat"><span class="n">7</span><span class="l">Disponibles</span></div>
+              <div class="bike-stat"><span class="n">2</span><span class="l">Eléctricas</span></div>
+              <div class="bike-stat"><span class="n">6</span><span class="l">Espacios</span></div>
+            </div>
+            <div class="est-bar"><div class="est-bar-fill" style="width:54%"></div></div>
+            <button class="est-btn" onclick="document.getElementById('reservar').scrollIntoView({behavior:'smooth'})">Reservar aquí →</button>
+          </div>
+        </div>
+        <div class="est-card">
+          <div class="est-header">
+            <div style="display:flex;align-items:center;">
+              <div class="est-icon">🏪</div>
+              <div class="est-info">
+                <div class="est-name">Mercado San Alfonso</div>
+                <div class="est-addr">Av. Unidad Nacional, mercado central</div>
+              </div>
+            </div>
+            <span class="est-badge b-no">● Sin bicis</span>
+          </div>
+          <div class="est-body">
+            <div class="est-bikes">
+              <div class="bike-stat"><span class="n">0</span><span class="l">Disponibles</span></div>
+              <div class="bike-stat"><span class="n">0</span><span class="l">Eléctricas</span></div>
+              <div class="bike-stat"><span class="n">15</span><span class="l">Espacios</span></div>
+            </div>
+            <div class="est-bar"><div class="est-bar-fill" style="width:0%;background:var(--rojo-andino);"></div></div>
+            <button class="est-btn" style="background:var(--gris-400);cursor:not-allowed;">Sin disponibilidad</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESERVA -->
+  <section id="reservar" class="reserva-section">
+    <div class="reserva-inner">
+      <div class="res-left">
+        <div class="s-tag" style="color:var(--verde-neon);">Reserva en línea</div>
+        <h2>Reserva tu<br>bici en <em>Riobamba</em></h2>
+        <p>En menos de 2 minutos tu bicicleta estará lista. Recibe un código QR para desbloquearla en cualquier estación EcoRuta de la ciudad.</p>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-text">
+              <div class="step-title">Elige tu estación y bicicleta</div>
+              <div class="step-desc">Parque Maldonado, Tren, Guayaquil, ESPOCH y más</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-text">
+              <div class="step-title">Selecciona fecha, hora y duración</div>
+              <div class="step-desc">Disponible todos los días, de 6:00 a 22:00</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-text">
+              <div class="step-title">Confirma y recibe tu código</div>
+              <div class="step-desc">Código QR al instante — muéstralo en la parada</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="res-form">
+        <div class="res-form-title">Nueva reserva 🚲</div>
+        <div class="wf">
+          <label>Nombre completo</label>
+          <input type="text" placeholder="Tu nombre completo" id="w-nom">
+        </div>
+        <div class="wf">
+          <label>Correo electrónico</label>
+          <input type="email" placeholder="correo@ejemplo.com" id="w-mail">
+        </div>
+        <div class="wf">
+          <label>Estación de recogida</label>
+          <select id="w-est">
+            <option value="">Seleccionar estación</option>
+            <option>🏛️ Parque Maldonado</option>
+            <option>🚂 Estación del Tren</option>
+            <option>🌳 Parque Guayaquil</option>
+            <option>🎓 ESPOCH</option>
+            <option>⛪ Catedral de Riobamba</option>
+            <option>🏪 Mercado San Alfonso</option>
+          </select>
+        </div>
+        <div class="wf">
+          <label>Tipo de bicicleta</label>
+          <select id="w-tipo" onchange="calcWeb()">
+            <option value="0.75">🚲 Urbana clásica — $0.75/hr</option>
+            <option value="1.40">⚡ Eléctrica — $1.40/hr</option>
+            <option value="1.10">🏔️ Mountain Bike — $1.10/hr</option>
+          </select>
+        </div>
+        <div class="wf-row">
+          <div class="wf"><label>Fecha</label><input type="date" id="w-fecha"></div>
+          <div class="wf"><label>Hora</label><input type="time" id="w-hora"></div>
+        </div>
+        <div class="wf">
+          <label>Duración</label>
+          <select id="w-hrs" onchange="calcWeb()">
+            <option value="1">1 hora</option>
+            <option value="2">2 horas</option>
+            <option value="3">3 horas</option>
+            <option value="4">4 horas</option>
+            <option value="8">Día completo (8 hrs)</option>
+          </select>
+        </div>
+        <div class="res-total">
+          <span class="res-total-label">Total estimado</span>
+          <span class="res-total-num"><sup>$</sup><span id="w-total">0.75</span></span>
+        </div>
+        <button class="res-submit" onclick="submitWeb()">Confirmar reserva en EcoRuta →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="web-footer">
+    <div class="footer-top">
+      <div>
+        <div class="f-logo">Eco<em>Ruta</em> 🚲</div>
+        <div class="f-tagline">Movilidad sostenible · Riobamba, Ecuador</div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Navegar</div>
+        <div class="f-links">
+          <a href="#">Inicio</a>
+          <a href="#rutas">Rutas</a>
+          <a href="#estaciones">Estaciones</a>
+          <a href="#reservar">Reservar</a>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px;font-weight:700;color:rgba(255,255,255,0.3);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Contacto</div>
+        <div class="f-contact">
+          <p>📍 <strong>Riobamba, Chimborazo</strong></p>
+          <p>📧 <strong>hola@ecoruta.ec</strong></p>
+          <p>📞 <strong>+593 3 296 0000</strong></p>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 EcoRuta Riobamba. Todos los derechos reservados.</span>
+      <span class="eco-badge">🌱 Proyecto de movilidad verde</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ══════════════════════════════════
+     APP
+══════════════════════════════════ -->
+<div id="view-app" class="view" style="padding-top:46px;">
+  <div class="app-scene">
+    <p>Prototipo interactivo — navega con los íconos inferiores</p>
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+
+        <!-- HOME -->
+        <div id="s-home" style="display:flex;flex-direction:column;flex:1;overflow:hidden;">
+          <div class="app-hdr">
+            <div class="app-hdr-row">
+              <div>
+                <div class="app-greeting">Hola de nuevo,</div>
+                <div class="app-name">Bienvenido 🚲</div>
+              </div>
+              <div class="app-avatar">EC</div>
+            </div>
+            <div class="app-search">🔍 Buscar parada en Riobamba...</div>
+          </div>
+          <div class="app-scroll">
+            <div class="promo-banner">
+              <div>
+                <div class="pb-text">🏔️ Ruta Chimborazo — ¡Nueva!</div>
+                <div class="pb-sub">Reserva antes del domingo y obtén 1hr gratis</div>
+              </div>
+              <button onclick="goScreen('order')">Reservar</button>
+            </div>
+            <div class="app-section">Mapa de paradas</div>
+            <div class="mini-map">
+              <div class="mm-visual">
+                <div class="mm-grid"></div>
+                <div class="mm-road mm-h" style="top:45px;"></div>
+                <div class="mm-road mm-h" style="top:88px;"></div>
+                <div class="mm-road mm-v" style="left:30%;"></div>
+                <div class="mm-road mm-v" style="left:62%;"></div>
+                <div class="mm-pin" style="background:#22c55e;top:18px;left:18%;">🚲</div>
+                <div class="mm-pin" style="background:#f59e0b;top:56px;right:18%;">🚲</div>
+                <div class="mm-pin" style="background:#22c55e;bottom:16px;left:48%;">🚲</div>
+                <div class="mm-pin" style="background:#ef4444;top:22px;right:35%;">🚲</div>
+                <div style="position:absolute;top:8px;left:50%;transform:translateX(-50%);font-size:9px;background:rgba(0,0,0,0.5);color:#fff;padding:2px 8px;border-radius:4px;font-weight:600;">RIOBAMBA</div>
+              </div>
+              <div class="mm-foot">
+                <span>4 paradas activas</span>
+                <button onclick="goScreen('map')">Ver mapa</button>
+              </div>
+            </div>
+            <div class="app-section">Tipo de bicicleta</div>
+            <div class="bikes-scroll">
+              <div class="bike-c sel" onclick="pickBike(this)">
+                <span class="bc-icon">🚲</span>
+                <div class="bc-name" style="color:#f8faf7;">Urbana</div>
+                <div class="bc-price" style="color:rgba(255,255,255,0.5);">$0.75/hr</div>
+                <span class="bc-avail avail-ok">8 disp.</span>
+              </div>
+              <div class="bike-c" onclick="pickBike(this)">
+                <span class="bc-icon">⚡</span>
+                <div class="bc-name">Eléctrica</div>
+                <div class="bc-price">$1.40/hr</div>
+                <span class="bc-avail avail-low">3 disp.</span>
+              </div>
+              <div class="bike-c" onclick="pickBike(this)">
+                <span class="bc-icon">🏔️</span>
+                <div class="bc-name">MTB</div>
+                <div class="bc-price">$1.10/hr</div>
+                <span class="bc-avail avail-ok">5 disp.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- MAP -->
+        <div id="s-map" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+          <div class="app-hdr">
+            <div class="app-hdr-row">
+              <div class="app-name">Paradas EcoRuta</div>
+              <button onclick="goScreen('home')" style="background:none;border:none;color:rgba(255,255,255,0.4);font-size:18px;cursor:pointer;">✕</button>
+            </div>
+          </div>
+          <div class="map-screen">
+            <div class="map-big">
+              <div class="map-big-grid"></div>
+              <div style="position:absolute;top:0;bottom:0;left:28%;width:10px;background:rgba(255,255,255,0.7);"></div>
+              <div style="position:absolute;top:0;bottom:0;left:58%;width:10px;background:rgba(255,255,255,0.7);"></div>
+              <div style="position:absolute;left:0;right:0;top:30%;height:10px;background:rgba(255,255,255,0.7);"></div>
+              <div style="position:absolute;left:0;right:0;top:62%;height:10px;background:rgba(255,255,255,0.7);"></div>
+              <!-- Pins con nombres -->
+              <div class="mm-pin" style="background:#22c55e;top:20%;left:15%;width:28px;height:28px;font-size:12px;">🚲</div>
+              <div style="position:absolute;top:calc(20% + 30px);left:10%;font-size:8px;font-weight:700;color:#065f46;background:rgba(255,255,255,0.9);padding:2px 6px;border-radius:4px;">Maldonado</div>
+              <div class="mm-pin" style="background:#f59e0b;top:38%;left:55%;width:28px;height:28px;font-size:12px;">🚲</div>
+              <div style="position:absolute;top:calc(38% + 30px);left:50%;font-size:8px;font-weight:700;color:#854d0e;background:rgba(255,255,255,0.9);padding:2px 6px;border-radius:4px;">Guayaquil</div>
+              <div class="mm-pin" style="background:#22c55e;top:58%;left:28%;width:28px;height:28px;font-size:12px;">🚲</div>
+              <div style="position:absolute;top:calc(58% + 30px);left:20%;font-size:8px;font-weight:700;color:#065f46;background:rgba(255,255,255,0.9);padding:2px 6px;border-radius:4px;">Catedral</div>
+              <div class="mm-pin" style="background:#22c55e;top:15%;right:18%;width:28px;height:28px;font-size:12px;">🚲</div>
+              <div style="position:absolute;top:calc(15% + 30px);right:10%;font-size:8px;font-weight:700;color:#065f46;background:rgba(255,255,255,0.9);padding:2px 6px;border-radius:4px;">ESPOCH</div>
+              <div class="mm-pin" style="background:#ef4444;bottom:20%;right:30%;width:28px;height:28px;font-size:12px;">🚲</div>
+              <div style="position:absolute;bottom:calc(20% + 30px);right:22%;font-size:8px;font-weight:700;color:#991b1b;background:rgba(255,255,255,0.9);padding:2px 6px;border-radius:4px;">S. Alfonso</div>
+              <div class="map-leg">
+                <strong>Leyenda</strong>
+                <div class="map-leg-row">
+                  <span style="font-size:10px;">🟢 Disponible</span>
+                  <span style="font-size:10px;">🟡 Pocas bicis</span>
+                  <span style="font-size:10px;">🔴 Sin bicis</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ORDER -->
+        <div id="s-order" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+          <div class="app-hdr">
+            <div class="app-hdr-row">
+              <div class="app-name">Nueva reserva</div>
+              <span style="font-size:18px;">🚲</span>
+            </div>
+          </div>
+          <div class="order-screen-inner">
+            <div class="order-form-scroll">
+              <div class="of">
+                <label>Estación</label>
+                <select id="m-est">
+                  <option>🏛️ Parque Maldonado</option>
+                  <option>🚂 Estación del Tren</option>
+                  <option>🌳 Parque Guayaquil</option>
+                  <option>🎓 ESPOCH</option>
+                  <option>⛪ Catedral</option>
+                </select>
+              </div>
+              <div class="of">
+                <label>Tipo de bicicleta</label>
+                <select id="m-tipo" onchange="calcMobile()">
+                  <option value="0.75">🚲 Urbana — $0.75/hr</option>
+                  <option value="1.40">⚡ Eléctrica — $1.40/hr</option>
+                  <option value="1.10">🏔️ MTB — $1.10/hr</option>
+                </select>
+              </div>
+              <div class="of-row">
+                <div class="of"><label>Fecha</label><input type="date" id="m-fecha"></div>
+                <div class="of"><label>Hora</label><input type="time" id="m-hora"></div>
+              </div>
+              <div class="of">
+                <label>Duración</label>
+                <select id="m-hrs" onchange="calcMobile()">
+                  <option value="1">1 hora</option>
+                  <option value="2">2 horas</option>
+                  <option value="3">3 horas</option>
+                  <option value="4">4 horas</option>
+                </select>
+              </div>
+            </div>
+            <div class="order-footer">
+              <div class="of-total">
+                <span>Total estimado</span>
+                <strong>$<span id="m-total">0.75</span></strong>
+              </div>
+              <button class="of-btn" onclick="submitMobile()">Confirmar pedido →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- HISTORY -->
+        <div id="s-hist" style="display:none;flex-direction:column;flex:1;overflow:hidden;">
+          <div class="app-hdr">
+            <div class="app-hdr-row">
+              <div class="app-name">Mis pedidos</div>
+              <span style="font-size:16px;color:rgba(255,255,255,0.4);">📋</span>
+            </div>
+          </div>
+          <div class="hist-scroll">
+            <div class="hist-active">
+              <div class="ha-label">Reserva activa ahora</div>
+              <div class="ha-main">
+                <div class="ha-icon">⚡</div>
+                <div class="ha-info">
+                  <div class="name">Eléctrica · Parque Maldonado</div>
+                  <div class="sub">Hoy 14:00 · 2 horas</div>
+                </div>
+                <div class="ha-code">
+                  ER-4821
+                  <small>Tu código</small>
+                </div>
+              </div>
+            </div>
+            <div class="app-section">Historial de viajes</div>
+            <div class="hist-item">
+              <div class="hi-icon">🚲</div>
+              <div class="hi-info">
+                <div class="hi-name">Urbana · Catedral → Guayaquil</div>
+                <div class="hi-date">20 mayo 2025 · 1.5 hrs · 3.2 km</div>
+              </div>
+              <div class="hi-right">
+                <div class="hi-price">$1.13</div>
+                <span class="hi-status" style="background:#d1fae5;color:#065f46;">✓ Completado</span>
+              </div>
+            </div>
+            <div class="hist-item">
+              <div class="hi-icon">⚡</div>
+              <div class="hi-info">
+                <div class="hi-name">Eléctrica · Maldonado → ESPOCH</div>
+                <div class="hi-date">15 mayo 2025 · 1 hr · 5.1 km</div>
+              </div>
+              <div class="hi-right">
+                <div class="hi-price">$1.40</div>
+                <span class="hi-status" style="background:#d1fae5;color:#065f46;">✓ Completado</span>
+              </div>
+            </div>
+            <div class="hist-item">
+              <div class="hi-icon">🏔️</div>
+              <div class="hi-info">
+                <div class="hi-name">MTB · Estación Tren → Parques</div>
+                <div class="hi-date">8 mayo 2025 · 2 hrs · 7.5 km</div>
+              </div>
+              <div class="hi-right">
+                <div class="hi-price">$2.20</div>
+                <span class="hi-status" style="background:#d1fae5;color:#065f46;">✓ Completado</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BOTTOM NAV -->
+        <div class="app-bnav">
+          <div class="bnav-item a" id="bn-home" onclick="goScreen('home')">
+            <div class="bnav-icon">🏠</div>
+            <div class="bnav-label">Inicio</div>
+            <div class="bnav-dot"></div>
+          </div>
+          <div class="bnav-item" id="bn-map" onclick="goScreen('map')">
+            <div class="bnav-icon">🗺️</div>
+            <div class="bnav-label">Mapa</div>
+            <div class="bnav-dot"></div>
+          </div>
+          <div class="bnav-item" id="bn-order" onclick="goScreen('order')">
+            <div class="bnav-icon">➕</div>
+            <div class="bnav-label">Reservar</div>
+            <div class="bnav-dot"></div>
+          </div>
+          <div class="bnav-item" id="bn-hist" onclick="goScreen('hist')">
+            <div class="bnav-icon">📋</div>
+            <div class="bnav-label">Historial</div>
+            <div class="bnav-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SUCCESS MODAL -->
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-icon">🎉</div>
+    <h3>¡Reserva confirmada!</h3>
+    <p>Tu bicicleta EcoRuta está lista en la parada seleccionada. Muestra el código al llegar.</p>
+    <div class="modal-code" id="modal-code">ER-0000</div>
+    <div class="modal-note">📍 Válido por 15 minutos desde tu llegada · Riobamba</div>
+    <button class="modal-btn" onclick="document.getElementById('modal').classList.remove('show')">¡A pedalear! 🚲</button>
+  </div>
+</div>
+
+<script>
+// Cursor
+document.addEventListener('mousemove', e => {
+  const c = document.getElementById('cursor');
+  if(c){ c.style.left = e.clientX + 'px'; c.style.top = e.clientY + 'px'; }
+});
+
+// View switch
+function switchView(v, btn) {
+  document.querySelectorAll('.view').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.toggle-btn').forEach(x => x.classList.remove('active'));
+  document.getElementById('view-' + v).classList.add('active');
+  btn.classList.add('active');
+}
+
+// App screens
+function goScreen(s) {
+  ['home','map','order','hist'].forEach(id => {
+    const el = document.getElementById('s-'+id);
+    if(el) el.style.display = 'none';
+  });
+  const t = document.getElementById('s-'+s);
+  if(t) t.style.display = 'flex';
+  document.querySelectorAll('.bnav-item').forEach(x => x.classList.remove('a'));
+  const bn = document.getElementById('bn-'+s);
+  if(bn) bn.classList.add('a');
+}
+
+function pickBike(el) {
+  document.querySelectorAll('.bike-c').forEach(c => {
+    c.classList.remove('sel');
+    const nm = c.querySelector('.bc-name');
+    if(nm) nm.style.color = '';
+  });
+  el.classList.add('sel');
+  const nm = el.querySelector('.bc-name');
+  if(nm) nm.style.color = '#f8faf7';
+}
+
+function calcWeb() {
+  const p = parseFloat(document.getElementById('w-tipo').value) || 0.75;
+  const h = parseInt(document.getElementById('w-hrs').value) || 1;
+  document.getElementById('w-total').textContent = (p * h).toFixed(2);
+}
+function calcMobile() {
+  const p = parseFloat(document.getElementById('m-tipo').value) || 0.75;
+  const h = parseInt(document.getElementById('m-hrs').value) || 1;
+  document.getElementById('m-total').textContent = (p * h).toFixed(2);
+}
+function code() { return 'ER-' + Math.floor(1000 + Math.random() * 9000); }
+function showModal(c) {
+  document.getElementById('modal-code').textContent = c;
+  document.getElementById('modal').classList.add('show');
+}
+function submitWeb() {
+  const n = document.getElementById('w-nom').value;
+  const e = document.getElementById('w-mail').value;
+  const es = document.getElementById('w-est').value;
+  if(!n||!e||!es){ alert('Por favor completa todos los campos.'); return; }
+  showModal(code());
+}
+function submitMobile() { showModal(code()); }
+
+// Particles
+function makeParticle() {
+  const p = document.getElementById('particles');
+  if(!p) return;
+  const dot = document.createElement('div');
+  dot.className = 'particle';
+  dot.style.left = Math.random()*100+'%';
+  dot.style.animationDuration = (6 + Math.random()*10)+'s';
+  dot.style.animationDelay = (Math.random()*4)+'s';
+  dot.style.width = dot.style.height = (2+Math.random()*3)+'px';
+  p.appendChild(dot);
+  setTimeout(() => dot.remove(), 16000);
+}
+setInterval(makeParticle, 600);
+
+// Set today
+const today = new Date().toISOString().split('T')[0];
+['w-fecha','m-fecha'].forEach(id => { const e=document.getElementById(id); if(e) e.value=today; });
+['w-hora','m-hora'].forEach(id => { const e=document.getElementById(id); if(e) e.value='09:00'; });
+</script>
+</body>
+</html>
